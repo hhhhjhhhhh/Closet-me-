@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>클로젯 미 (Closet Me) - AI 3D 아바타 퍼스널 스타일링</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+      background: #fff7fb;
+      color: #2b1726;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px 12px 84px;
+    }
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .top-bar {
+      background: #fff;
+      border: 1px solid #f7d7e6;
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(218, 102, 158, 0.06);
+    }
+    .profile-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: #3d1d33;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff5ca8;
+      display: inline-block;
+    }
+    .btn-group { display: flex; gap: 6px; }
+    .mini-btn {
+      border: 1px solid #f4bdd8;
+      background: #fff3f9;
+      color: #c73479;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mini-btn.active {
+      background: #ff5ca8;
+      color: #fff;
+      border-color: #ff5ca8;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #f7d7e6;
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 10px 28px rgba(212, 92, 150, 0.08);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #2b1726;
+    }
+    .badge {
+      background: #ffe7f2;
+      color: #c43176;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .viewport-3d {
+      width: 100%;
+      height: 430px;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      background: radial-gradient(circle at 50% 22%, #fff8fc 0%, #f9e6f1 62%, #efd6e6 100%);
+      border: 1px solid #f6d5e5;
+      touch-action: none;
+    }
+    .overlay-tip {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(8px);
+      color: #6c3b59;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #4f2442;
+      margin: 12px 0 7px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .option-btn {
+      border: 1px solid #f4d0e2;
+      background: #fff;
+      color: #3a1b30;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .option-btn.active {
+      border-color: #ff5ca8;
+      background: #fff0f7;
+      color: #bd286f;
+      font-weight: 700;
+    }
+    .swatch-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .color-chip {
+      border: 1px solid #eed0df;
+      background: #fff;
+      border-radius: 999px;
+      padding: 5px 10px 5px 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #452038;
+      cursor: pointer;
+    }
+    .color-chip.active {
+      border-color: #ff5ca8;
+      background: #fff0f7;
+      color: #bd286f;
+    }
+    .swatch-circle {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border-top: 1px solid #f6d5e5;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 7px 6px;
+      z-index: 30;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #7c5b72;
+      padding: 5px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: #ffeaf4;
+      color: #c93279;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="profile-pill">
+        <span class="dot"></span>
+        <span>173cm · 44kg · 웨이브</span>
+      </div>
+      <div class="btn-group">
+        <button class="mini-btn" id="resetCamBtn">정면 보기</button>
+        <button class="mini-btn active" id="autoTurnBtn">자동 3D 회전 ON</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">💇‍♀️ 3D 아바타 헤어 &amp; 피팅</div>
+        <div class="badge" id="currentHairBadge">긴머리 여신 웨이브</div>
+      </div>
+
+      <div class="viewport-3d" id="threeContainer">
+        <div class="overlay-tip">드래그: 360° 회전 · 휠/핀치: 확대/축소</div>
+      </div>
+
+      <div class="section-label">헤어 컷 · 펌 스타일</div>
+      <div class="grid-2" id="hairStyleGroup">
+        <button class="option-btn active" data-style="long-wave" data-label="긴머리 여신 웨이브">긴머리 여신 웨이브</button>
+        <button class="option-btn" data-style="hush-cut" data-label="레이어드 허쉬컷">레이어드 허쉬컷</button>
+        <button class="option-btn" data-style="bob-cut" data-label="시스루뱅 태슬 단발">시스루뱅 태슬 단발</button>
+        <button class="option-btn" data-style="ponytail" data-label="하이 포니테일 웨이브">하이 포니테일 웨이브</button>
+      </div>
+
+      <div class="section-label">퍼스널 헤어 컬러</div>
+      <div class="swatch-row" id="hairColorGroup">
+        <button class="color-chip active" data-color="#2c192d"><span class="swatch-circle" style="background:#2c192d;"></span>내추럴 흑발</button>
+        <button class="color-chip" data-color="#693e2c"><span class="swatch-circle" style="background:#693e2c;"></span>초코 브라운</button>
+        <button class="color-chip" data-color="#8c7a74"><span class="swatch-circle" style="background:#8c7a74;"></span>애쉬 브라운</button>
+        <button class="color-chip" data-color="#c96b96"><span class="swatch-circle" style="background:#c96b96;"></span>핑크 브라운</button>
+        <button class="color-chip" data-color="#c8a282"><span class="swatch-circle" style="background:#c8a282;"></span>밀크티 베이지</button>
+      </div>
+
+      <div class="section-label">코디 컬러</div>
+      <div class="swatch-row" id="outfitColorGroup">
+        <button class="color-chip active" data-color="#ff7eb8"><span class="swatch-circle" style="background:#ff7eb8;"></span>로즈 핑크</button>
+        <button class="color-chip" data-color="#ffffff"><span class="swatch-circle" style="background:#ffffff;"></span>크림 화이트</button>
+        <button class="color-chip" data-color="#2b1e36"><span class="swatch-circle" style="background:#2b1e36;"></span>딥 플럼</button>
+        <button class="color-chip" data-color="#9ad7ec"><span class="swatch-circle" style="background:#9ad7ec;"></span>스카이 블루</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn"><span>🧊</span><span>홈</span></button>
+    <button class="nav-btn"><span>👗</span><span>피팅·골격</span></button>
+    <button class="nav-btn"><span>🎨</span><span>퍼스널컬러</span></button>
+    <button class="nav-btn active"><span>💇‍♀️</span><span>헤어</span></button>
+    <button class="nav-btn"><span>💄</span><span>메이크업</span></button>
+  </nav>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const container = document.getElementById("threeContainer");
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      36,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      50
+    );
+    camera.position.set(0, 1.05, 3.65);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0.92, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 1.8;
+    controls.maxDistance = 6.0;
+    controls.maxPolarAngle = Math.PI * 0.51;
+
+    // 3D 조명 세팅
+    scene.add(new THREE.HemisphereLight(0xfff6fb, 0xd4a4c4, 1.35));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.95);
+    keyLight.position.set(2.2, 3.8, 3.0);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffb5d8, 1.15);
+    rimLight.position.set(-2.4, 2.5, -2.5);
+    scene.add(rimLight);
+
+    // 바닥 원형 3D 단상
+    const podium = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.76, 0.84, 0.04, 64),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.1 })
+    );
+    podium.position.y = -0.02;
+    podium.receiveShadow = true;
+    scene.add(podium);
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.52, 0.68, 64),
+      new THREE.MeshBasicMaterial({ color: 0xff7eb8, side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.002;
+    scene.add(ring);
+
+    // 재질
+    const skinMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffe2d2,
+      roughness: 0.46,
+      sheen: 0.25,
+      sheenColor: new THREE.Color(0xffb4d2)
+    });
+    const outfitMat = new THREE.MeshStandardMaterial({
+      color: 0xff7eb8,
+      roughness: 0.5,
+      metalness: 0.04
+    });
+    const hairMat = new THREE.MeshStandardMaterial({
+      color: 0x2c192d,
+      roughness: 0.38,
+      metalness: 0.08
+    });
+    const shoeMat = new THREE.MeshStandardMaterial({
+      color: 0x341c33,
+      roughness: 0.35
+    });
+    const darkMat = new THREE.MeshStandardMaterial({
+      color: 0x221322,
+      roughness: 0.2
+    });
+    const blushMat = new THREE.MeshStandardMaterial({
+      color: 0xff8cb8,
+      roughness: 0.7,
+      transparent: true,
+      opacity: 0.55
+    });
+
+    // 3D 아바타 루트 (173cm / 44kg 웨이브 비율)
+    const avatar = new THREE.Group();
+    scene.add(avatar);
+
+    // 다리 (고관절 -> 허벅지 -> 무릎 -> 종아리 -> 슈즈가 바닥 단상까지 이어짐)
+    function makeLeg(sideX) {
+      const leg = new THREE.Group();
+      leg.position.set(sideX, 0.84, 0);
+
+      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.34, 12, 18), skinMat);
+      thigh.position.y = -0.21;
+      thigh.castShadow = true;
+      leg.add(thigh);
+
+      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 14), skinMat);
+      knee.position.y = -0.41;
+      leg.add(knee);
+
+      const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.35, 12, 18), skinMat);
+      shin.position.y = -0.61;
+      shin.castShadow = true;
+      leg.add(shin);
+
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.055, 0.19), shoeMat);
+      shoe.position.set(0, -0.81, 0.035);
+      shoe.castShadow = true;
+      leg.add(shoe);
+
+      return leg;
+    }
+
+    avatar.add(makeLeg(-0.088), makeLeg(0.088));
+
+    // 골반 & 플레어 스커트
+    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.165, 28, 28), outfitMat);
+    pelvis.scale.set(1.06, 0.72, 0.88);
+    pelvis.position.set(0, 0.88, 0);
+    pelvis.castShadow = true;
+    avatar.add(pelvis);
+
+    const skirt = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.145, 0.29, 0.28, 36, 1, true),
+      outfitMat
+    );
+    skirt.material.side = THREE.DoubleSide;
+    skirt.position.set(0, 0.76, 0);
+    skirt.castShadow = true;
+    avatar.add(skirt);
+
+    // 상체(허리 -> 가슴/어깨)
+    const torsoGroup = new THREE.Group();
+    torsoGroup.position.set(0, 0.94, 0);
+    avatar.add(torsoGroup);
+
+    const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.13, 0.18, 28), outfitMat);
+    waist.position.y = 0.09;
+    waist.castShadow = true;
+    torsoGroup.add(waist);
+
+    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.125, 0.24, 28), outfitMat);
+    chest.scale.set(1.05, 1, 0.84);
+    chest.position.y = 0.26;
+    chest.castShadow = true;
+    torsoGroup.add(chest);
+
+    // 양팔
+    function makeArm(side) {
+      const armPivot = new THREE.Group();
+      armPivot.position.set(side * 0.195, 0.35, 0);
+
+      const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.052, 18, 18), outfitMat);
+      shoulder.castShadow = true;
+      armPivot.add(shoulder);
+
+      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.22, 10, 16), skinMat);
+      upper.position.y = -0.14;
+      upper.rotation.z = side * -0.12;
+      upper.castShadow = true;
+      armPivot.add(upper);
+
+      const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.034, 0.21, 10, 16), skinMat);
+      lower.position.set(side * -0.025, -0.34, 0.02);
+      lower.rotation.z = side * -0.08;
+      lower.castShadow = true;
+      armPivot.add(lower);
+
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 16), skinMat);
+      hand.scale.set(0.8, 1.15, 0.65);
+      hand.position.set(side * -0.035, -0.47, 0.03);
+      hand.castShadow = true;
+      armPivot.add(hand);
+
+      return armPivot;
+    }
+
+    const leftArm = makeArm(-1);
+    const rightArm = makeArm(1);
+    torsoGroup.add(leftArm, rightArm);
+
+    // 목 & 머리 그룹
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.058, 0.1, 20), skinMat);
+    neck.position.y = 0.41;
+    neck.castShadow = true;
+    torsoGroup.add(neck);
+
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 0.61, 0.01);
+    torsoGroup.add(headGroup);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 36, 36), skinMat);
+    head.scale.set(0.92, 1.06, 0.95);
+    head.castShadow = true;
+    headGroup.add(head);
+
+    // 눈 & 볼터치
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 16), darkMat);
+    eyeL.position.set(-0.053, 0.008, 0.144);
+    eyeL.scale.set(1, 1.25, 0.55);
+    const eyeR = eyeL.clone();
+    eyeR.position.x = 0.053;
+
+    const blushL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 14), blushMat);
+    blushL.position.set(-0.072, -0.032, 0.135);
+    blushL.scale.set(1.25, 0.65, 0.4);
+    const blushR = blushL.clone();
+    blushR.position.x = 0.072;
+    headGroup.add(eyeL, eyeR, blushL, blushR);
+
+    // 가변 헤어 파츠 그룹
+    const hairGroup = new THREE.Group();
+    headGroup.add(hairGroup);
+
+    function buildHair(style) {
+      while (hairGroup.children.length > 0) {
+        hairGroup.remove(hairGroup.children[0]);
+      }
+
+      const cap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.173, 36, 36, 0, Math.PI * 2, 0, Math.PI * 0.64),
+        hairMat
+      );
+      cap.position.set(0, 0.018, -0.008);
+      cap.castShadow = true;
+      hairGroup.add(cap);
+
+      if (style === "long-wave") {
+        const back = new THREE.Mesh(new THREE.CapsuleGeometry(0.125, 0.46, 12, 20), hairMat);
+        back.position.set(0, -0.25, -0.105);
+        back.rotation.x = 0.1;
+        back.castShadow = true;
+        hairGroup.add(back);
+
+        [-1, 1].forEach((s) => {
+          const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.42, 10, 16), hairMat);
+          lock.position.set(s * 0.145, -0.22, 0.01);
+          lock.rotation.z = s * 0.06;
+          lock.castShadow = true;
+          hairGroup.add(lock);
+        });
+      } else if (style === "hush-cut") {
+        const back = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.34, 12, 18), hairMat);
+        back.position.set(0, -0.19, -0.10);
+        back.castShadow = true;
+        hairGroup.add(back);
+
+        [-1, 1].forEach((s) => {
+          const layer = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.24, 10, 14), hairMat);
+          layer.position.set(s * 0.14, -0.13, 0.03);
+          layer.rotation.z = s * 0.14;
+          layer.castShadow = true;
+          hairGroup.add(layer);
+        });
+      } else if (style === "bob-cut") {
+        const bobBack = new THREE.Mesh(new THREE.CylinderGeometry(0.168, 0.19, 0.22, 28), hairMat);
+        bobBack.position.set(0, -0.07, -0.03);
+        bobBack.castShadow = true;
+        hairGroup.add(bobBack);
+      } else if (style === "ponytail") {
+        const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.36, 12, 18), hairMat);
+        tail.position.set(0, -0.04, -0.22);
+        tail.rotation.x = -0.45;
+        tail.castShadow = true;
+        hairGroup.add(tail);
+      }
+    }
+    buildHair("long-wave");
+
+    // UI 컨트롤
+    let autoTurn = true;
+    const autoTurnBtn = document.getElementById("autoTurnBtn");
+    const resetCamBtn = document.getElementById("resetCamBtn");
+    const badge = document.getElementById("currentHairBadge");
+
+    autoTurnBtn.addEventListener("click", () => {
+      autoTurn = !autoTurn;
+      autoTurnBtn.classList.toggle("active", autoTurn);
+      autoTurnBtn.textContent = autoTurn ? "자동 3D 회전 ON" : "자동 3D 회전 OFF";
+    });
+
+    resetCamBtn.addEventListener("click", () => {
+      camera.position.set(0, 1.05, 3.65);
+      controls.target.set(0, 0.92, 0);
+      avatar.rotation.y = 0;
+    });
+
+    document.querySelectorAll("#hairStyleGroup .option-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#hairStyleGroup .option-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        badge.textContent = btn.dataset.label;
+        buildHair(btn.dataset.style);
+      });
+    });
+
+    document.querySelectorAll("#hairColorGroup .color-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#hairColorGroup .color-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        hairMat.color.set(chip.dataset.color);
+      });
+    });
+
+    document.querySelectorAll("#outfitColorGroup .color-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#outfitColorGroup .color-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        outfitMat.color.set(chip.dataset.color);
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      if (!container.clientWidth || !container.clientHeight) return;
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      if (autoTurn) {
+        avatar.rotation.y += 0.008;
+      }
+      torsoGroup.position.y = 0.94 + Math.sin(t * 2.1) * 0.006;
+      headGroup.rotation.y = Math.sin(t * 1.4) * 0.08;
+      leftArm.rotation.z = 0.14 + Math.sin(t * 2.1) * 0.025;
+      rightArm.rotation.z = -0.14 - Math.sin(t * 2.1) * 0.025;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
